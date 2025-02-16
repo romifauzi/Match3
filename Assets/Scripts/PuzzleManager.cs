@@ -1,0 +1,447 @@
+﻿using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using DG.Tweening;
+
+public class PuzzleManager : MonoBehaviour
+{
+    public GameState state = GameState.IDLE;
+
+    [SerializeField] TilePiece tilePrefabs;
+    [SerializeField] GridTable gridTable;
+    [SerializeField] LayerMask tileLayer;
+    [SerializeField] float fallSpeed = 3f, switchDuration = 0.25f;
+    [SerializeField] int tileScore = 10;
+    [SerializeField] Ease easeType;
+    [SerializeField] Transform mask;
+
+    private List<GameObject> tileRef = new List<GameObject>();
+    private TilePiece firstTile, secondTile;
+    private int score;
+    
+    private bool[,] gridsOcc;
+    private bool[,] gridsFilled;
+    private TilePiece[,] tilesArray;
+    public Vector3[,] gridsPos;
+
+    private Camera cam;
+    private MatchFinder matchFinder;
+
+    //static fields
+    public static System.Action<int> OnFoundMatch;
+    private static int tableWidth, tableHeight;
+    private bool _allowDrag;
+
+    public static int TableWidth { get => tableWidth; }
+    public static int TableHeight { get => tableHeight; }
+
+    // Start is called before the first frame update
+    void Start()
+    {
+        _allowDrag = true; 
+        cam = Camera.main;
+        matchFinder = new MatchFinder();
+        matchFinder.Init();
+
+        InitTiles();
+        InitTables(gridTable.grids);
+        FillGrid(gridTable.grids);
+    }
+
+    void InitTiles()
+    {
+        foreach (var item in gridTable.tiles)
+        {
+            TilePiece temp = Instantiate(tilePrefabs, Vector3.zero, Quaternion.identity);
+            temp.TileSetup(item.tile, item.tile.name);
+            tileRef.Add(temp.gameObject);
+        }
+
+        //Debug.Break();
+        PoolingManager.Instance.ExternalSetup(tileRef, 15);
+    }
+
+    void InitTables(GridCol[] grids)
+    {
+        gridsOcc = new bool[grids.Length, grids[0].gridRow.Length];
+        gridsFilled = new bool[grids.Length, grids[0].gridRow.Length];
+        gridsPos = new Vector3[grids.Length, grids[0].gridRow.Length];
+        tilesArray = new TilePiece[grids.Length, grids[0].gridRow.Length];
+
+        tableWidth = grids.Length;
+        tableHeight = grids[0].gridRow.Length;
+    }
+
+    void FillGrid(GridCol[] grids)
+    {
+        for (int i = 0; i < grids.Length; i++)
+        {
+            for (int j = 0; j < grids[i].gridRow.Length; j++)
+            {
+                gridsOcc[i, j] = grids[i].gridRow[j].type == GridType.OCCUPIABLE;
+
+                int width = grids.Length;
+                int height = grids[i].gridRow.Length;
+                Vector3 pos = new Vector3(i - (width / 2f) + 0.5f, j - (height / 2f) + 0.5f, 0f);
+
+                gridsPos[i, j] = pos;
+
+                if (gridsOcc[i, j])
+                {
+                    TilePiece tile = PoolingManager.Instance.UseObject(tileRef[Random.Range(0, tileRef.Count)], Vector3.zero, Quaternion.identity).GetComponent<TilePiece>();
+                    tile.transform.SetParent(transform);
+                    tile.transform.localPosition = pos;
+                    tile.SetIndex(i, j);
+                    tilesArray[i, j] = tile;
+                    gridsFilled[i, j] = true;
+                }
+                else
+                {
+                    tilesArray[i, j] = null;
+                    gridsFilled[i, j] = false;
+                }
+            }
+        }
+
+        mask.SetAsLastSibling();
+        mask.localScale = new Vector3(TableWidth, TableHeight, 1f);
+
+        this.DelayedRun(delegate { FindMatch(); }, 0.5f);
+    }
+
+    void ShuffleGrids()
+    {
+        for (int x = 0; x < tableWidth; x++)
+        {
+            for (int y = 0; y < tableHeight; y++)
+            {
+                if (gridsOcc[x, y])
+                {
+                    PoolingManager.Instance.ReturnObject(tilesArray[x, y].gameObject);
+
+                    TilePiece tile = PoolingManager.Instance.UseObject(tileRef[Random.Range(0, tileRef.Count)], Vector3.zero, Quaternion.identity).GetComponent<TilePiece>();
+                    tile.SetIndex(x, y);
+                    tile.transform.localPosition = gridsPos[x, y];
+                    tilesArray[x, y] = tile;
+                    gridsFilled[x, y] = true;
+                }
+            }
+        }
+
+        FindMatch();
+    }
+
+    private void Update()
+    {
+        if (Input.GetMouseButton(0) && state == GameState.IDLE && _allowDrag)
+        {
+            OnFingerTap(Input.mousePosition);
+        }
+
+        if (Input.GetMouseButtonUp(0)) _allowDrag = true;
+    }
+
+    void OnFingerTap(Vector3 screenPos)
+    { 
+        Vector3 worldPos = cam.ScreenToWorldPoint(screenPos);
+        RaycastHit2D hit = Physics2D.Raycast(worldPos, Vector2.zero, 10f, tileLayer);
+
+        if (hit.collider != null)
+        {
+            if (firstTile == null)
+            {
+                firstTile = hit.collider.GetComponent<TilePiece>();
+            }
+            else
+            {                
+                secondTile = hit.collider.GetComponent<TilePiece>();
+
+                if (firstTile != secondTile)
+                {
+                    _allowDrag = false;
+                    state = GameState.DRAGGING;
+
+                    if ((secondTile.index - firstTile.index).magnitude <= 1) //check if tiles are horizontally or vertically neighbor, then do switch
+                        DoSwitch(firstTile, secondTile);
+                    else
+                        FlushSelection(); //else clear selection
+                }
+            }
+        }
+    }
+
+    void DoSwitch(TilePiece first, TilePiece second)
+    {
+        state = GameState.ANIMATING;
+
+        //bool match = false;
+        Sequence switchSeq = DOTween.Sequence();
+        switchSeq.SetAutoKill(false);
+
+        switchSeq.Insert(0f, first.transform.DOLocalMove(gridsPos[second.index.x, second.index.y], switchDuration));
+        switchSeq.Insert(0f, second.transform.DOLocalMove(gridsPos[first.index.x, first.index.y], switchDuration));
+        switchSeq.OnComplete(delegate 
+        {
+            //Debug.Log(first == tilesOnGrid[first.GetTileIndex(tableHeight)]);
+
+            CompletedSwitch(first, second, switchSeq);
+        });
+    }
+
+    void CompletedSwitch(TilePiece first, TilePiece second, Sequence seq)
+    {
+        SwapResult(first, second);
+
+        if (FindMatch())
+        {
+            seq.Kill();
+        }
+        else
+        {
+            RevertSwitch(first, second, seq);
+        }
+    }
+
+    void RevertSwitch(TilePiece first, TilePiece second, Sequence seq)
+    {
+        seq.OnRewind(delegate 
+        {
+            SwapResult(first, second);
+            FlushSelection();
+            seq.Kill(); 
+        });
+        seq.PlayBackwards();
+    }
+
+    void ProcessResult(CombinationResult[] results)
+    {
+        foreach (CombinationResult result in results)
+        {
+            foreach (TilePiece tile in result.foundTiles)
+            {
+                tilesArray[tile.X, tile.Y] = null;
+                gridsFilled[tile.X, tile.Y] = false;
+
+                PoolingManager.Instance.ReturnObject(tile.gameObject);        
+            }
+
+            score += GetScore(result.foundTiles);
+            OnFoundMatch?.Invoke(score);
+        }
+    }
+
+    bool FindMatch()
+    {
+        state = GameState.ANIMATING;
+
+        CombinationResult[] results = matchFinder.FindCombinations(tilesArray);
+
+        if (results != null && results.Length > 0)
+        {
+            ProcessResult(results);
+            CompressAndFill();
+            return true;
+        }
+        else
+        {
+            FindPossibilites();
+            return false;
+        }
+    }
+
+    void FindPossibilites()
+    {
+        CombinationResult[] results = matchFinder.FindPossibilities(tilesArray);
+
+        Debug.Log("Num Possibilities: " + results.Length);
+
+        if (results != null && results.Length > 0)
+        {
+            FlushSelection();
+        }
+        else
+        {
+            ShuffleGrids();
+        }
+    }
+
+    void CompressAndFill()
+    {
+        Sequence fillSeq = DOTween.Sequence();
+        fillSeq.OnComplete(()=>FindMatch());
+
+        int timeOffset = 0;
+
+        //loop thru empty grid, and push the above tile down
+        for (int y = 0; y < TableHeight; y++)
+        {
+            for (int x = 0; x < TableWidth; x++)
+            {
+                if (!gridsFilled[x, y] && gridsOcc[x, y])
+                {
+                    timeOffset++;
+
+                    TilePiece currentTile = null;
+
+                    Vector3 emptyPos = gridsPos[x, y];
+                    Vector3 firstStop = emptyPos, secondStop = emptyPos, spawnPos = emptyPos;
+
+                    for (int k = y; k < TableHeight; k++) // loop thru the column row upwards
+                    {
+                        float fallDuration = 1f;
+                        float fillOffset = timeOffset / 10f;
+
+                        //Debug.Log(fillOffset);
+
+                        if (gridsOcc[x, k]) 
+                        {
+                            if (gridsFilled[x, k]) //if found tiles, move it down
+                            {
+                                //Debug.Log("Move down :" + x + " , " + k);
+                                //grab the found tile
+                                currentTile = tilesArray[x, k];
+
+                                gridsFilled[x, k] = false;
+                                tilesArray[x, k] = null;
+                                currentTile.SetIndex(x, y);
+
+                                fallDuration = (k - y) / fallSpeed;
+                            }
+                            else if (!gridsFilled[x, k] && k == TableHeight - 1) // if no tiles found up to the most top row, spawn new one
+                            {
+                                //Debug.Log("Spawning :" + x + " , " + k);
+
+                                fallDuration = (TableHeight - y) / fallSpeed;
+                                spawnPos = emptyPos.OverrideY(gridsPos[x, k].y + 1);
+
+                                currentTile = PoolingManager.Instance.UseObject(tileRef[Random.Range(0, tileRef.Count)], Vector3.zero, Quaternion.identity).GetComponent<TilePiece>();
+                                currentTile.transform.localPosition = spawnPos;
+                                currentTile.SetIndex(x, y);
+                            }
+                            else if (!gridsFilled[x, k]) //not found, skip 1 iteration
+                            {
+                                continue;
+                            }
+
+                            //Debug.Log(string.Format("y: {0} , k: {1}, fallDuration: {2}", y, k, fallDuration));
+                            fillSeq.Insert(fillOffset, currentTile.transform.DOLocalMove(emptyPos, fallDuration).SetEase(easeType));
+
+                            tilesArray[x, y] = currentTile;
+                            gridsFilled[x, y] = true;
+                            break;
+                        }
+                        else if (!gridsOcc[x, k]) 
+                        {
+                            Sequence slideSeq = DOTween.Sequence();
+
+                            int leftSide = Mathf.Clamp(x - 1, 0, x);
+                            int rightSide = Mathf.Clamp(x + 1, x, TableWidth - 1);
+                            int pickedSide = x;
+
+                            //check neighbor grid have unoccupiable space or not
+                            if (gridsOcc[leftSide, k] && leftSide < x)
+                            {
+                                firstStop = gridsPos[leftSide, k];
+                                secondStop = gridsPos[x, k - 1];
+                                pickedSide = leftSide;
+                            }
+                            else if (gridsOcc[rightSide, k] && rightSide > x)
+                            {
+                                firstStop = gridsPos[rightSide, k];
+                                secondStop = gridsPos[x, k - 1];
+                                pickedSide = rightSide;
+                            }
+
+                            currentTile = tilesArray[pickedSide, k];
+                            fallDuration = (k - y) / fallSpeed;
+
+                            if (currentTile == null)
+                            {
+                                fallDuration = (TableHeight - y) / fallSpeed;
+
+                                currentTile = CompressColumn(pickedSide, k);
+                            }
+
+                            gridsFilled[pickedSide, k] = false;
+                            tilesArray[pickedSide, k] = null;
+                            currentTile.SetIndex(x, y);
+
+                            slideSeq.Append(currentTile.transform.DOLocalMove(firstStop, fallDuration / 3f).SetEase(easeType));
+                            slideSeq.Append(currentTile.transform.DOLocalMove(secondStop, fallDuration / 3f).SetEase(easeType));
+                            slideSeq.Append(currentTile.transform.DOLocalMove(emptyPos, fallDuration / 3f).SetEase(easeType));
+
+                            timeOffset += 2;
+                            fillOffset = timeOffset / 10f;
+
+                            fillSeq.Insert(fillOffset, slideSeq);
+
+                            tilesArray[x, y] = currentTile;
+                            gridsFilled[x, y] = true;
+
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    TilePiece CompressColumn(int x, int y)
+    {
+        TilePiece tile = null;
+
+        for (int k = y; k < TableHeight; k++)
+        {
+            if (tilesArray[x, k] != null)
+            {
+                tile = tilesArray[x, k];
+
+                tile.SetIndex(x, y);
+                gridsFilled[x, k] = false;
+                tilesArray[x, k] = null;
+                break;
+            }
+            else if (tilesArray[x, k] == null && k == TableHeight - 1)
+            {
+                tile = PoolingManager.Instance.UseObject(tileRef[Random.Range(0, tileRef.Count)], Vector3.zero, Quaternion.identity).GetComponent<TilePiece>();
+                tile.transform.localPosition = gridsPos[x, k].OverrideY(gridsPos[x, k].y + 1f);
+                break;
+            }
+        }
+
+        return tile;
+    }
+
+    void SwapResult(TilePiece first, TilePiece second)
+    {
+        Vector2Int swap = second.index;
+
+        second.index = first.index;
+        first.index = swap;
+
+        //grab first tile, cache to temp var
+        TilePiece tmp = tilesArray[first.X, first.Y];
+
+        //assign second tile to the first one
+        tilesArray[first.X, first.Y] = tilesArray[second.X, second.Y];
+
+        //assign first tile to be the second
+        tilesArray[second.X, second.Y] = tmp;
+    }
+
+    void FlushSelection()
+    {
+        firstTile = secondTile = null;
+        state = GameState.IDLE;
+    }
+
+    float GetTime(float distance, float speed)
+    {
+        return distance / speed;
+    }
+
+    int GetScore(List<TilePiece> tiles)
+    {
+        return tileScore * tiles.Count;
+    }
+}

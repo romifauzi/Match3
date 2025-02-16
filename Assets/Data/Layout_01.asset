@@ -1,0 +1,248 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac4ce94957e92f04eb2baa5fd5d1f305, type: 3}
+  m_Name: Layout_01
+  m_EditorClassIdentifier: 
+  selectedGrid:
+    type: 0
+    gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+      type: 3}
+    gridPos: {x: 0, y: 0}
+  tiles:
+  - tile: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692, type: 3}
+    targetCount: 0
+  - tile: {fileID: 2999736416413928894, guid: 41d9b1f9fdc52884da2705f149a34692, type: 3}
+    targetCount: 0
+  - tile: {fileID: -6677934509729274232, guid: 41d9b1f9fdc52884da2705f149a34692, type: 3}
+    targetCount: 0
+  - tile: {fileID: 2405257199269539903, guid: 41d9b1f9fdc52884da2705f149a34692, type: 3}
+    targetCount: 0
+  - tile: {fileID: -1183344929310640713, guid: 41d9b1f9fdc52884da2705f149a34692, type: 3}
+    targetCount: 0
+  predefineGrid:
+  - type: 0
+    gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+      type: 3}
+    gridPos: {x: 0, y: 0}
+  - type: 1
+    gridSprite: {fileID: 2999736416413928894, guid: 41d9b1f9fdc52884da2705f149a34692,
+      type: 3}
+    gridPos: {x: 0, y: 0}
+  predefineGridColor:
+  - {r: 0, g: 1, b: 0, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  width: 7
+  height: 7
+  grids:
+  - gridRow:
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+  - gridRow:
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+  - gridRow:
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+  - gridRow:
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+  - gridRow:
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+  - gridRow:
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+  - gridRow:
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
+    - type: 0
+      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+        type: 3}
+      gridPos: {x: 0, y: 0}
