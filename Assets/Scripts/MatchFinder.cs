@@ -99,18 +99,19 @@ public class MatchFinder
         if (list == null)
             return false;
 
-        if (list.Length < 6)
+        if (list.Length < 4)
         {
             return false;
         }
 
         combo.id = tile.id; // we check for this color combination        
-        combo.foundTiles = list;
+        if (combo.foundTiles == null || combo.foundTiles != list)
+            combo.foundTiles = list;
 
-        //bool test = true; // so far we found eligible tiles, now we test if they fail color test
+        // so far we found eligible tiles, now we test if they fail color test
         int tilesMatchA = 0, tilesMatchB = 0;
 
-        bool horizontal = combo.LookUpRange().y == 2 ? true : false;
+        bool horizontal = combo.IsHorizontal;
 
         foreach (TilePiece item in list)
         {

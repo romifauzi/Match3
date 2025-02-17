@@ -7,6 +7,8 @@ public abstract class TileCombination
     public abstract Vector2 LookUpRange();
     public abstract int Priority();
 
+    public abstract bool IsHorizontal { get; }
+
     public TilePiece[] foundTiles = new TilePiece[0];
     public string id;
     public CombinationResult GetResult()
@@ -24,6 +26,8 @@ public abstract class TileCombination
 
 public class HorizontalThreeCombination : TileCombination
 {
+    public override bool IsHorizontal => true;
+
     public override Vector2 LookUpRange()
     {
         return new Vector2(3, 1);
@@ -46,6 +50,8 @@ public class VerticalThreeCombination : TileCombination
     {
         return -1;
     }
+
+    public override bool IsHorizontal => false;
 }
 
 public class HorizontalFourCombination : TileCombination
@@ -59,6 +65,8 @@ public class HorizontalFourCombination : TileCombination
     {
         return 2;
     }
+
+    public override bool IsHorizontal => true;
 }
 
 public class VerticalFourCombination : TileCombination
@@ -72,6 +80,8 @@ public class VerticalFourCombination : TileCombination
     {
         return 1;
     }
+
+    public override bool IsHorizontal => false;
 }
 
 public class VerticalPossibility : TileCombination
@@ -85,6 +95,8 @@ public class VerticalPossibility : TileCombination
     {
         return 1;
     }
+
+    public override bool IsHorizontal => false;
 }
 
 public class HorizontalPossibility : TileCombination
@@ -98,6 +110,8 @@ public class HorizontalPossibility : TileCombination
     {
         return 1;
     }
+
+    public override bool IsHorizontal => true;
 }
 
 public class VerticalFourGridPossibility : TileCombination
@@ -111,6 +125,8 @@ public class VerticalFourGridPossibility : TileCombination
     {
         return 1;
     }
+
+    public override bool IsHorizontal => false;
 }
 
 public class HorizontalFourGridPossibility : TileCombination
@@ -124,6 +140,8 @@ public class HorizontalFourGridPossibility : TileCombination
     {
         return 1;
     }
+
+    public override bool IsHorizontal => true;
 }
 
 public class CombinationResult

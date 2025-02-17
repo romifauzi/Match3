@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Layout_03
   m_EditorClassIdentifier: 
   selectedGrid:
-    type: 0
-    gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+    type: 1
+    gridSprite: {fileID: 2999736416413928894, guid: 41d9b1f9fdc52884da2705f149a34692,
       type: 3}
     gridPos: {x: 0, y: 0}
   tiles:
@@ -38,8 +38,8 @@ MonoBehaviour:
       type: 3}
     gridPos: {x: 0, y: 0}
   predefineGridColor:
-  - {r: 0, g: 1, b: 0, a: 1}
   - {r: 1, g: 1, b: 1, a: 1}
+  - {r: 0, g: 1, b: 0, a: 1}
   width: 5
   height: 5
   grids:
@@ -77,8 +77,8 @@ MonoBehaviour:
       gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
         type: 3}
       gridPos: {x: 0, y: 0}
-    - type: 0
-      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+    - type: 1
+      gridSprite: {fileID: 2999736416413928894, guid: 41d9b1f9fdc52884da2705f149a34692,
         type: 3}
       gridPos: {x: 0, y: 0}
     - type: 0
@@ -119,8 +119,8 @@ MonoBehaviour:
       gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
         type: 3}
       gridPos: {x: 0, y: 0}
-    - type: 0
-      gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
+    - type: 1
+      gridSprite: {fileID: 2999736416413928894, guid: 41d9b1f9fdc52884da2705f149a34692,
         type: 3}
       gridPos: {x: 0, y: 0}
     - type: 0
