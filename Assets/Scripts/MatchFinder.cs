@@ -5,7 +5,7 @@ using UnityEngine;
 public class MatchFinder
 {
     TileCombination[] tileCombinations;
-    TileCombination[] movesPossibilities;
+    TilePossibility[] movesPossibilities;
 
     // Start is called before the first frame update
     public void Init()
@@ -18,7 +18,7 @@ public class MatchFinder
             new VerticalThreeCombination()
         };
 
-        movesPossibilities = new TileCombination[]
+        movesPossibilities = new TilePossibility[]
         {
             new HorizontalPossibility(),
             new VerticalPossibility(),
@@ -29,11 +29,11 @@ public class MatchFinder
 
     public CombinationResult[] FindCombinations(TilePiece[,] tiles)
     {
-        List<CombinationResult> results = new List<CombinationResult>();
+       var results = new List<CombinationResult>();
 
-        foreach (TilePiece tile in tiles)
+        foreach (var tile in tiles)
         {
-            foreach (TileCombination combo in tileCombinations)
+            foreach (var combo in tileCombinations)
             {
                 if (ValidateCombo(combo, tile, tiles))
                 {
@@ -47,14 +47,15 @@ public class MatchFinder
 
     public CombinationResult[] FindPossibilities(TilePiece[,] tiles)
     {
-        List<CombinationResult> results = new List<CombinationResult>();
+        var results = new List<CombinationResult>();
 
-        foreach (TilePiece tile in tiles)
+        foreach (var tile in tiles)
         {
-            foreach (TileCombination combo in movesPossibilities)
+            foreach (var combo in movesPossibilities)
             {
+                Debug.Log($"Look Up: {combo.LookUpRange()}, Tile Id:{tile?.X},{tile?.Y}  Validate Possiblity: {ValidatePossibility(combo, tile, tiles)}");
                 if (ValidatePossibility(combo, tile, tiles))
-                {
+                { 
                     results.Add(combo.GetResult());
                 }
             }
@@ -92,12 +93,14 @@ public class MatchFinder
         return test;
     }
 
-    bool ValidatePossibility(TileCombination combo, TilePiece tile, TilePiece[,] tiles)
+    bool ValidatePossibility(TilePossibility combo, TilePiece tile, TilePiece[,] tiles)
     {
         TilePiece[] list = FindRange(tile, tiles, combo.LookUpRange()); //<-- your own lookup code goes here, result should find all eligible tiles
 
         if (list == null)
             return false;
+
+        Debug.Log($"Possibility List {list.Length}");
 
         if (list.Length < 4)
         {
@@ -105,39 +108,37 @@ public class MatchFinder
         }
 
         combo.id = tile.id; // we check for this color combination        
-        if (combo.foundTiles == null || combo.foundTiles != list)
-            combo.foundTiles = list;
+        combo.foundTiles = list;
 
         // so far we found eligible tiles, now we test if they fail color test
-        int tilesMatchA = 0, tilesMatchB = 0;
+        //int tilesMatchA = 0, tilesMatchB = 0;
 
-        bool horizontal = combo.IsHorizontal;
+        //bool horizontal = combo.IsHorizontal;
 
-        foreach (TilePiece item in list)
-        {
-            if (horizontal)
-            {
-                if (combo.Test(item))
-                {
-                    if (item.Y == tile.Y)
-                        tilesMatchA++;
-                    else
-                        tilesMatchB++;
-                }
-            }
-            else
-            {
-                if (combo.Test(item))
-                {
-                    if (item.X == tile.X)
-                        tilesMatchA++;
-                    else
-                        tilesMatchB++;
-                }
-            }
-        }
-
-        return (tilesMatchA + tilesMatchB >= 3) && tilesMatchA > 0 && tilesMatchB > 0;
+        //foreach (TilePiece item in list)
+        //{
+        //    if (horizontal)
+        //    {
+        //        if (combo.Test(item))
+        //        {
+        //            if (item.Y == tile.Y)
+        //                tilesMatchA++;
+        //            else
+        //                tilesMatchB++;
+        //        }
+        //    }
+        //    else
+        //    {
+        //        if (combo.Test(item))
+        //        {
+        //            if (item.X == tile.X)
+        //                tilesMatchA++;
+        //            else
+        //                tilesMatchB++;
+        //        }
+        //    }
+        //}
+        return combo.Test(tile);
     }
 
     TilePiece[] FindRange(TilePiece tile, TilePiece[,] tiles, Vector2 lookUpRange)
@@ -145,17 +146,17 @@ public class MatchFinder
         if (tile == null)
             return null;
 
-        List<TilePiece> tilesResult = new List<TilePiece>();
+        var tilesResult = new List<TilePiece>();
 
-        int startX = tile.X;
-        int startY = tile.Y;
+        var startX = tile.X;
+        var startY = tile.Y;
 
-        int tableWidth = PuzzleManager.TableWidth;
-        int tableHeight = PuzzleManager.TableHeight;
+        var tableWidth = PuzzleManager.TableWidth;
+        var tableHeight = PuzzleManager.TableHeight;
 
-        for (int i = startX; i < startX + lookUpRange.x; i++)
+        for (var i = startX; i < startX + lookUpRange.x; i++)
         {
-            for (int j = startY; j < startY + lookUpRange.y; j++)
+            for (var j = startY; j < startY + lookUpRange.y; j++)
             {
                 if (i >= tableWidth || j >= tableHeight)
                     break;

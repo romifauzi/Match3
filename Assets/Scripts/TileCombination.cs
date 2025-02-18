@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -18,9 +19,38 @@ public abstract class TileCombination
         return result;
     }
 
-    public bool Test(TilePiece tile)
+    public virtual bool Test(TilePiece tile)
     {
-        return tile != null && tile.id == id;
+        return tile != null && tile.id.Equals(id);
+    }
+}
+
+public abstract class TilePossibility : TileCombination
+{
+    public override bool Test(TilePiece tile)
+    {
+        var lookUpInt = new Vector2Int((int)LookUpRange().x, (int)LookUpRange().y);
+        var foundTiles2d = foundTiles.Make2DArray(lookUpInt.x, lookUpInt.y);
+
+        var match = 1;
+        var debugId = Guid.NewGuid().ToString().Substring(0, 4);
+
+        for (int x = tile.X + (lookUpInt.x > 1 ? 1 : 0); x < tile.X + lookUpInt.x; x++)
+        {
+            for (int y = tile.Y + (lookUpInt.y > 1 ? 1 : 0); y < tile.Y + lookUpInt.y; y++)
+            {
+                var idX = x - tile.X;
+                var idY = y - tile.Y;
+                Debug.Log($"[FP {debugId}] look up:{lookUpInt}, index: {x},{y} , tile index: {tile.X},{tile.Y}"); 
+                //if (idX >= foundTiles2d.GetLength(0) || idY >= foundTiles2d.GetLength(1)) continue;
+                var inspectedTile = foundTiles2d[idX, idY];
+                Debug.Log($"[FP {debugId}] look up:{lookUpInt}, normalized index: {idX},{idY}, Inspect Id:{inspectedTile?.id}, Tile Id: {tile.id}");
+                if (inspectedTile != null && inspectedTile.id.Equals(tile.id)) match++;
+            }
+        }
+
+        Debug.Log($"[FP {debugId}] look up:{lookUpInt}, 2d array length:{foundTiles2d.GetLength(0)}, {foundTiles2d.GetLength(1)}, match result: {match}");
+        return match >= 3;
     }
 }
 
@@ -84,7 +114,7 @@ public class VerticalFourCombination : TileCombination
     public override bool IsHorizontal => false;
 }
 
-public class VerticalPossibility : TileCombination
+public class VerticalPossibility : TilePossibility
 {
     public override Vector2 LookUpRange()
     {
@@ -99,7 +129,7 @@ public class VerticalPossibility : TileCombination
     public override bool IsHorizontal => false;
 }
 
-public class HorizontalPossibility : TileCombination
+public class HorizontalPossibility : TilePossibility
 {
     public override Vector2 LookUpRange()
     {
@@ -114,7 +144,7 @@ public class HorizontalPossibility : TileCombination
     public override bool IsHorizontal => true;
 }
 
-public class VerticalFourGridPossibility : TileCombination
+public class VerticalFourGridPossibility : TilePossibility
 {
     public override Vector2 LookUpRange()
     {
@@ -129,7 +159,7 @@ public class VerticalFourGridPossibility : TileCombination
     public override bool IsHorizontal => false;
 }
 
-public class HorizontalFourGridPossibility : TileCombination
+public class HorizontalFourGridPossibility : TilePossibility
 {
     public override Vector2 LookUpRange()
     {
