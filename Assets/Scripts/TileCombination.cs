@@ -27,7 +27,7 @@ public abstract class TileCombination
 
 public abstract class TilePossibility : TileCombination
 {
-    public abstract List<Vector2Int[]> Possibilities {get; }
+    public abstract List<MovesPossibilities> Possibilities {get; }
 
     public override bool Test(TilePiece tile)
     {
@@ -119,9 +119,16 @@ public class VerticalFourCombination : TileCombination
 
 public class VerticalPossibility : TilePossibility
 {
-    private List<Vector2Int[]> _possibilities = new(){
-        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(1,2)},
-        new Vector2Int[]{new Vector2Int(1,0), new Vector2Int(0,1), new Vector2Int(0,2)},
+    private List<MovesPossibilities> _possibilities = new(){
+        new MovesPossibilities(){
+            Possibilities = new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(1,2)},
+            NeighborSwapId = new Vector2Int(1,0)
+        },
+        new MovesPossibilities(){
+            Possibilities = new Vector2Int[]{new Vector2Int(1,0), new Vector2Int(0,1), new Vector2Int(0,2)},
+            NeighborSwapId = new Vector2Int(0,0)
+        },
+        
         new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(0,2)},
         new Vector2Int[]{new Vector2Int(1,0), new Vector2Int(0,1), new Vector2Int(1,2)},
         new Vector2Int[]{new Vector2Int(0,2), new Vector2Int(1,1), new Vector2Int(1,0)},
@@ -140,7 +147,7 @@ public class VerticalPossibility : TilePossibility
 
     public override bool IsHorizontal => false;
 
-    public override List<Vector2Int[]> Possibilities => _possibilities;
+    public override List<MovesPossibilities> Possibilities => _possibilities;
 }
 
 public class HorizontalPossibility : TilePossibility
@@ -216,4 +223,10 @@ public class HorizontalFourGridPossibility : TilePossibility
 public class CombinationResult
 {
     public List<TilePiece> foundTiles = new List<TilePiece>();
+}
+
+public class MovesPossibilities
+{
+    public Vector2Int[] Possibilities;
+    public Vector2Int NeighborSwapId;
 }
