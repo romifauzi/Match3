@@ -56,6 +56,8 @@ public class MatchFinder
                 Debug.Log($"Look Up: {combo.LookUpRange()}, Tile Id:{tile?.X},{tile?.Y}  Validate Possiblity: {ValidatePossibility(combo, tile, tiles)}");
                 if (ValidatePossibility(combo, tile, tiles))
                 { 
+                    var result = combo.GetResult();
+                    if (results.Contains(result)) continue;
                     results.Add(combo.GetResult());
                 }
             }

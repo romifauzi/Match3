@@ -261,7 +261,8 @@ public class PuzzleManager : MonoBehaviour
         }
         else
         {
-            ShuffleGrids();
+            Debug.Break();
+            this.DelayedRun(ShuffleGrids, 1f);
         }
     }
 

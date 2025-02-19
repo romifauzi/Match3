@@ -27,30 +27,33 @@ public abstract class TileCombination
 
 public abstract class TilePossibility : TileCombination
 {
+    public abstract List<Vector2Int[]> Possibilities {get; }
+
     public override bool Test(TilePiece tile)
     {
         var lookUpInt = new Vector2Int((int)LookUpRange().x, (int)LookUpRange().y);
         var foundTiles2d = foundTiles.Make2DArray(lookUpInt.x, lookUpInt.y);
 
-        var match = 1;
+        var foundMatch = 0;
         var debugId = Guid.NewGuid().ToString().Substring(0, 4);
 
-        for (int x = tile.X + (lookUpInt.x > 1 ? 1 : 0); x < tile.X + lookUpInt.x; x++)
+        foreach (var p in Possibilities)
         {
-            for (int y = tile.Y + (lookUpInt.y > 1 ? 1 : 0); y < tile.Y + lookUpInt.y; y++)
+            var match = true;
+            for(var i = 1; i < p.Length; i++)
             {
-                var idX = x - tile.X;
-                var idY = y - tile.Y;
-                Debug.Log($"[FP {debugId}] look up:{lookUpInt}, index: {x},{y} , tile index: {tile.X},{tile.Y}"); 
-                //if (idX >= foundTiles2d.GetLength(0) || idY >= foundTiles2d.GetLength(1)) continue;
-                var inspectedTile = foundTiles2d[idX, idY];
-                Debug.Log($"[FP {debugId}] look up:{lookUpInt}, normalized index: {idX},{idY}, Inspect Id:{inspectedTile?.id}, Tile Id: {tile.id}");
-                if (inspectedTile != null && inspectedTile.id.Equals(tile.id)) match++;
+                var v = p[i];
+                var pv = p[i-1];
+                var currentTile = foundTiles2d[v.x, v.y];
+                var prevTile = foundTiles2d[pv.x, pv.y];
+                match &= currentTile != null && prevTile != null && currentTile.id.Equals(prevTile.id);
+
+                if (i == p.Length - 1 && match) foundMatch++;
             }
         }
 
-        Debug.Log($"[FP {debugId}] look up:{lookUpInt}, 2d array length:{foundTiles2d.GetLength(0)}, {foundTiles2d.GetLength(1)}, match result: {match}");
-        return match >= 3;
+        Debug.Log($"[FP {debugId}] look up:{lookUpInt}, 2d array length:{foundTiles2d.GetLength(0)}, {foundTiles2d.GetLength(1)}, match result: {foundMatch}");
+        return foundMatch > 0;
     }
 }
 
@@ -116,6 +119,15 @@ public class VerticalFourCombination : TileCombination
 
 public class VerticalPossibility : TilePossibility
 {
+    private List<Vector2Int[]> _possibilities = new(){
+        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(1,2)},
+        new Vector2Int[]{new Vector2Int(1,0), new Vector2Int(0,1), new Vector2Int(0,2)},
+        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(0,2)},
+        new Vector2Int[]{new Vector2Int(1,0), new Vector2Int(0,1), new Vector2Int(1,2)},
+        new Vector2Int[]{new Vector2Int(0,2), new Vector2Int(1,1), new Vector2Int(1,0)},
+        new Vector2Int[]{new Vector2Int(1,2), new Vector2Int(0,1), new Vector2Int(0,0)},
+    };
+
     public override Vector2 LookUpRange()
     {
         return new Vector2(2, 3);
@@ -127,10 +139,23 @@ public class VerticalPossibility : TilePossibility
     }
 
     public override bool IsHorizontal => false;
+
+    public override List<Vector2Int[]> Possibilities => _possibilities;
 }
 
 public class HorizontalPossibility : TilePossibility
 {
+    private List<Vector2Int[]> _possibilities = new(){
+        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(2,1)},
+        new Vector2Int[]{new Vector2Int(0,1), new Vector2Int(1,0), new Vector2Int(2,0)},
+        new Vector2Int[]{new Vector2Int(0,1), new Vector2Int(1,0), new Vector2Int(2,1)},
+        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(2,0)},
+        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,0), new Vector2Int(2,1)},
+        new Vector2Int[]{new Vector2Int(0,1), new Vector2Int(1,1), new Vector2Int(2,0)},
+    };
+
+    public override List<Vector2Int[]> Possibilities => _possibilities;
+
     public override Vector2 LookUpRange()
     {
         return new Vector2(3, 2);
@@ -146,6 +171,13 @@ public class HorizontalPossibility : TilePossibility
 
 public class VerticalFourGridPossibility : TilePossibility
 {
+    private List<Vector2Int[]> _possibilities = new(){
+        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(0,2), new Vector2Int(0,3)},
+        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(0,1), new Vector2Int(0,3)},
+    };
+
+    public override List<Vector2Int[]> Possibilities => _possibilities;
+
     public override Vector2 LookUpRange()
     {
         return new Vector2(1, 4);
@@ -161,6 +193,13 @@ public class VerticalFourGridPossibility : TilePossibility
 
 public class HorizontalFourGridPossibility : TilePossibility
 {
+    private List<Vector2Int[]> _possibilities = new(){
+        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(2,0), new Vector2Int(3,0)},
+        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,0), new Vector2Int(3,0)},
+    };
+
+    public override List<Vector2Int[]> Possibilities => _possibilities;
+
     public override Vector2 LookUpRange()
     {
         return new Vector2(4, 1);
