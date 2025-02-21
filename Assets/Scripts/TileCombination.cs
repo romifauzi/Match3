@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public abstract class TileCombination
@@ -25,35 +26,113 @@ public abstract class TileCombination
     }
 }
 
-public abstract class TilePossibility : TileCombination
+public class TilePossibility
 {
-    public abstract List<MovesPossibilities> Possibilities {get; }
-
-    public override bool Test(TilePiece tile)
+    private Vector2Int[] directions = new Vector2Int[]
     {
-        var lookUpInt = new Vector2Int((int)LookUpRange().x, (int)LookUpRange().y);
-        var foundTiles2d = foundTiles.Make2DArray(lookUpInt.x, lookUpInt.y);
+        Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down,
+    };
+
+    public bool Test(TilePiece tile, TilePiece[,] tiles, out List<CombinationResult> foundTiles)
+    {
+        foundTiles = new();
+
+        if (tile == null) return false;
 
         var foundMatch = 0;
         var debugId = Guid.NewGuid().ToString().Substring(0, 4);
 
-        foreach (var p in Possibilities)
+        foreach (var swapDir in directions)
         {
-            var match = true;
-            for(var i = 1; i < p.Length; i++)
-            {
-                var v = p[i];
-                var pv = p[i-1];
-                var currentTile = foundTiles2d[v.x, v.y];
-                var prevTile = foundTiles2d[pv.x, pv.y];
-                match &= currentTile != null && prevTile != null && currentTile.id.Equals(prevTile.id);
+            var swapId = new Vector2Int(tile.X + swapDir.x, tile.Y + swapDir.y);
 
-                if (i == p.Length - 1 && match) foundMatch++;
+            if (CheckInvalidIndex(swapId, tiles)) continue;
+
+            var neighborTile = tiles[swapId.x, swapId.y];
+
+            if (neighborTile == null || neighborTile.id.Equals(tile.id)) continue;
+
+            foreach (var testDir in directions)
+            {
+                if (Vector2.Dot(testDir, swapDir) == -1) continue;
+
+                var matchTiles = new List<TilePiece>() { tile };
+                var combinationResult = new CombinationResult();
+                var countMatch = 1;
+
+                var subDebugId = Guid.NewGuid().ToString().Substring(0, 4);
+
+                for (int i = 1; i < 3; i++)
+                {
+                    var checkId = new Vector2Int(swapId.x + testDir.x * i, swapId.y + testDir.y * i);
+
+                    if (CheckInvalidIndex(checkId, tiles)) continue;
+
+                    var tileToCheck = tiles[checkId.x, checkId.y];
+
+                    Debug.Log($"[FP {debugId}-{swapDir}-{subDebugId}] i:{i} Cur id: {checkId}, {tileToCheck?.id}");
+
+                    if (tileToCheck != null && tileToCheck.id.Equals(tile.id))
+                    {
+                        countMatch++;
+                        matchTiles.Add(tileToCheck);
+                    }
+                    else break;
+                }
+
+                if (countMatch == 3)
+                {
+                    Debug.Log($"[FP {debugId}-{swapDir}-{subDebugId}] Match!: {tile.id} count match: {countMatch}", tile);
+                    combinationResult.foundTiles = matchTiles;
+                    if (!foundTiles.Contains(combinationResult)) foundTiles.Add(combinationResult);
+                    foundMatch++;
+                }
+            }
+
+            {
+                var matchTiles = new List<TilePiece>() { tile };
+                var combinationResult = new CombinationResult();
+                var countMatch = 1;
+                for (int i = -1; i < 2; i += 2)
+                {
+                    var checkId = swapId;
+                    if (swapDir.x == 0)
+                    {
+                        checkId.x += i;
+                    }
+                    else
+                    {
+                        checkId.y += i;
+                    }
+
+                    if (CheckInvalidIndex(checkId, tiles)) continue;
+
+                    var tileToCheck = tiles[checkId.x, checkId.y];
+
+                    if (tileToCheck != null && tileToCheck.id.Equals(tile.id))
+                    {
+                        countMatch++;
+                        matchTiles.Add(tileToCheck);
+                    }
+                }
+
+                if (countMatch == 3)
+                {
+                    Debug.Log($"[FP {debugId}-{swapDir}] Found Middle-Neighboring Match!: {tile.id} count match: {countMatch}", tile);
+                    combinationResult.foundTiles = matchTiles;
+                    if (!foundTiles.Contains(combinationResult)) foundTiles.Add(combinationResult);
+                    foundMatch++;
+                }
             }
         }
 
-        Debug.Log($"[FP {debugId}] look up:{lookUpInt}, 2d array length:{foundTiles2d.GetLength(0)}, {foundTiles2d.GetLength(1)}, match result: {foundMatch}");
-        return foundMatch > 0;
+        Debug.Log($"[FP {debugId}] match result: {foundMatch}, found tiles length: {foundTiles.Count}");
+        return foundTiles.Count > 0;
+    }
+
+    private bool CheckInvalidIndex(Vector2Int index, TilePiece[,] tiles)
+    {
+        return index.x >= tiles.GetLength(0) || index.y >= tiles.GetLength(1) || index.x < 0 || index.y < 0;
     }
 }
 
@@ -117,116 +196,18 @@ public class VerticalFourCombination : TileCombination
     public override bool IsHorizontal => false;
 }
 
-public class VerticalPossibility : TilePossibility
-{
-    private List<MovesPossibilities> _possibilities = new(){
-        new MovesPossibilities(){
-            Possibilities = new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(1,2)},
-            NeighborSwapId = new Vector2Int(1,0)
-        },
-        new MovesPossibilities(){
-            Possibilities = new Vector2Int[]{new Vector2Int(1,0), new Vector2Int(0,1), new Vector2Int(0,2)},
-            NeighborSwapId = new Vector2Int(0,0)
-        },
-        
-        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(0,2)},
-        new Vector2Int[]{new Vector2Int(1,0), new Vector2Int(0,1), new Vector2Int(1,2)},
-        new Vector2Int[]{new Vector2Int(0,2), new Vector2Int(1,1), new Vector2Int(1,0)},
-        new Vector2Int[]{new Vector2Int(1,2), new Vector2Int(0,1), new Vector2Int(0,0)},
-    };
-
-    public override Vector2 LookUpRange()
-    {
-        return new Vector2(2, 3);
-    }
-
-    public override int Priority()
-    {
-        return 1;
-    }
-
-    public override bool IsHorizontal => false;
-
-    public override List<MovesPossibilities> Possibilities => _possibilities;
-}
-
-public class HorizontalPossibility : TilePossibility
-{
-    private List<Vector2Int[]> _possibilities = new(){
-        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(2,1)},
-        new Vector2Int[]{new Vector2Int(0,1), new Vector2Int(1,0), new Vector2Int(2,0)},
-        new Vector2Int[]{new Vector2Int(0,1), new Vector2Int(1,0), new Vector2Int(2,1)},
-        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,1), new Vector2Int(2,0)},
-        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,0), new Vector2Int(2,1)},
-        new Vector2Int[]{new Vector2Int(0,1), new Vector2Int(1,1), new Vector2Int(2,0)},
-    };
-
-    public override List<Vector2Int[]> Possibilities => _possibilities;
-
-    public override Vector2 LookUpRange()
-    {
-        return new Vector2(3, 2);
-    }
-
-    public override int Priority()
-    {
-        return 1;
-    }
-
-    public override bool IsHorizontal => true;
-}
-
-public class VerticalFourGridPossibility : TilePossibility
-{
-    private List<Vector2Int[]> _possibilities = new(){
-        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(0,2), new Vector2Int(0,3)},
-        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(0,1), new Vector2Int(0,3)},
-    };
-
-    public override List<Vector2Int[]> Possibilities => _possibilities;
-
-    public override Vector2 LookUpRange()
-    {
-        return new Vector2(1, 4);
-    }
-
-    public override int Priority()
-    {
-        return 1;
-    }
-
-    public override bool IsHorizontal => false;
-}
-
-public class HorizontalFourGridPossibility : TilePossibility
-{
-    private List<Vector2Int[]> _possibilities = new(){
-        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(2,0), new Vector2Int(3,0)},
-        new Vector2Int[]{new Vector2Int(0,0), new Vector2Int(1,0), new Vector2Int(3,0)},
-    };
-
-    public override List<Vector2Int[]> Possibilities => _possibilities;
-
-    public override Vector2 LookUpRange()
-    {
-        return new Vector2(4, 1);
-    }
-
-    public override int Priority()
-    {
-        return 1;
-    }
-
-    public override bool IsHorizontal => true;
-}
-
-public class CombinationResult
+public class CombinationResult : IEquatable<CombinationResult>
 {
     public List<TilePiece> foundTiles = new List<TilePiece>();
-}
 
-public class MovesPossibilities
-{
-    public Vector2Int[] Possibilities;
-    public Vector2Int NeighborSwapId;
+    public bool Equals(CombinationResult other)
+    {
+        if (other == null || foundTiles.Count != other.foundTiles.Count) return false;
+        return foundTiles.All(tile => other.foundTiles.Contains(tile));
+    }
+
+    public override int GetHashCode()
+    {
+        return foundTiles.Aggregate(0, (hash, tile) => hash ^ tile.id.GetHashCode());
+    }
 }

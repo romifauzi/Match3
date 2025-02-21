@@ -89,7 +89,7 @@ public class PuzzleManager : MonoBehaviour
                 if (gridsOcc[i, j])
                 {
                     TilePiece tile = PoolingManager.Instance.UseObject(tileRef[Random.Range(0, tileRef.Count)], Vector3.zero, Quaternion.identity).GetComponent<TilePiece>();
-                    tile.transform.SetParent(transform);
+                    //tile.transform.SetParent(transform);
                     tile.transform.localPosition = pos;
                     tile.SetIndex(i, j);
                     tilesArray[i, j] = tile;
@@ -253,7 +253,7 @@ public class PuzzleManager : MonoBehaviour
     {
         CombinationResult[] results = matchFinder.FindPossibilities(tilesArray);
 
-        Debug.Log("Num Possibilities: " + results.Length);
+        Debug.Log("Match! Num Possibilities: " + results.Length);
 
         if (results != null && results.Length > 0)
         {
