@@ -17,6 +17,17 @@ MonoBehaviour:
     gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,
       type: 3}
     gridPos: {x: 0, y: 0}
+  tiles:
+  - tile: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692, type: 3}
+    targetCount: 0
+  - tile: {fileID: 2999736416413928894, guid: 41d9b1f9fdc52884da2705f149a34692, type: 3}
+    targetCount: 0
+  - tile: {fileID: -6677934509729274232, guid: 41d9b1f9fdc52884da2705f149a34692, type: 3}
+    targetCount: 0
+  - tile: {fileID: 2405257199269539903, guid: 41d9b1f9fdc52884da2705f149a34692, type: 3}
+    targetCount: 0
+  - tile: {fileID: -1183344929310640713, guid: 41d9b1f9fdc52884da2705f149a34692, type: 3}
+    targetCount: 0
   predefineGrid:
   - type: 0
     gridSprite: {fileID: -5756844528595060622, guid: 41d9b1f9fdc52884da2705f149a34692,

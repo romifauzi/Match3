@@ -157,7 +157,10 @@ public class MatchFinder
                     break;
 
                 if (tiles[i, j] == null)
-                    break;
+                {
+                    Debug.Log("Found null tile in range");
+                    return null;
+                }
 
                 tilesResult.Add(tiles[i, j]);
             }
