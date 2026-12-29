@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using DG.Tweening;
@@ -89,7 +89,7 @@ public class PuzzleManager : MonoBehaviour
                 if (gridsOcc[i, j])
                 {
                     TilePiece tile = PoolingManager.Instance.UseObject(tileRef[Random.Range(0, tileRef.Count)], Vector3.zero, Quaternion.identity).GetComponent<TilePiece>();
-                    //tile.transform.SetParent(transform);
+                    //tile.transform.SetParent(PoolingManager.Instance.transform);
                     tile.transform.localPosition = pos;
                     tile.SetIndex(i, j);
                     tilesArray[i, j] = tile;
@@ -133,41 +133,94 @@ public class PuzzleManager : MonoBehaviour
 
     private void Update()
     {
-        if (Input.GetMouseButton(0) && state == GameState.IDLE && _allowDrag)
-        {
-            OnFingerTap(Input.mousePosition);
-        }
+        if (Input.GetMouseButtonDown(0))
+            OnDragStart(Input.mousePosition);
 
-        if (Input.GetMouseButtonUp(0)) _allowDrag = true;
+        if (Input.GetMouseButton(0) && _allowDrag && state == GameState.DRAGGING)
+            OnDrag(Input.mousePosition);
+
+        if (Input.GetMouseButtonUp(0))
+            OnDragEnd();
     }
 
-    void OnFingerTap(Vector3 screenPos)
-    { 
+    void OnDragStart(Vector3 screenPos)
+    {
+        _allowDrag = true;
+
+        if (state == GameState.ANIMATING)
+            return; // ignore input while the board is resolving
+
+        TilePiece tile = GetTileAt(screenPos);
+
+        if (tile == null)
+        {
+            FlushSelection(); // pressed on empty space: clear the current selection
+            return;
+        }
+
+        if (firstTile == null)
+        {
+            firstTile = tile; // start a new drag/selection on the pressed tile
+            state = GameState.DRAGGING;
+            return;
+        }
+
+        if (tile == firstTile)
+            return; // re-pressing the selected tile keeps it selected
+
+        if (AreNeighbors(firstTile, tile))
+        {
+            // clicked a direct neighbor of the already-selected tile: swap them
+            secondTile = tile;
+            _allowDrag = false;
+            DoSwitch(firstTile, secondTile);
+        }
+        else
+        {
+            firstTile = tile; // move the selection to the newly pressed tile
+            state = GameState.DRAGGING;
+        }
+    }
+
+    void OnDrag(Vector3 screenPos)
+    {
+        if (firstTile == null)
+            return;
+
+        TilePiece tile = GetTileAt(screenPos);
+
+        // While held, only a direct horizontal/vertical neighbor of the
+        // pressed tile may trigger a swap. Dragging across any other tile
+        // is ignored, so one drag can never re-select or move extra tiles.
+        if (tile == null || tile == firstTile || !AreNeighbors(firstTile, tile))
+            return;
+
+        secondTile = tile;
+        _allowDrag = false; // allow at most one swap per press
+        DoSwitch(firstTile, secondTile);
+    }
+
+    void OnDragEnd()
+    {
+        // Re-arm for the next press. If a swap was triggered this press,
+        // the match/revert flow flushes the selection once it resolves;
+        // otherwise the tile stays selected so a follow-up click on one
+        // of its neighbors can still swap it.
+        _allowDrag = true;
+    }
+
+    TilePiece GetTileAt(Vector3 screenPos)
+    {
         Vector3 worldPos = cam.ScreenToWorldPoint(screenPos);
         RaycastHit2D hit = Physics2D.Raycast(worldPos, Vector2.zero, 10f, tileLayer);
 
-        if (hit.collider != null)
-        {
-            if (firstTile == null)
-            {
-                firstTile = hit.collider.GetComponent<TilePiece>();
-            }
-            else
-            {                
-                secondTile = hit.collider.GetComponent<TilePiece>();
+        return hit.collider != null ? hit.collider.GetComponent<TilePiece>() : null;
+    }
 
-                if (firstTile != secondTile)
-                {
-                    _allowDrag = false;
-                    state = GameState.DRAGGING;
-
-                    if ((secondTile.index - firstTile.index).magnitude <= 1) //check if tiles are horizontally or vertically neighbor, then do switch
-                        DoSwitch(firstTile, secondTile);
-                    else
-                        FlushSelection(); //else clear selection
-                }
-            }
-        }
+    bool AreNeighbors(TilePiece a, TilePiece b)
+    {
+        // only direct horizontal/vertical neighbors, no diagonals
+        return Mathf.Abs(a.X - b.X) + Mathf.Abs(a.Y - b.Y) == 1;
     }
 
     void DoSwitch(TilePiece first, TilePiece second)
@@ -261,7 +314,6 @@ public class PuzzleManager : MonoBehaviour
         }
         else
         {
-            Debug.Break();
             this.DelayedRun(ShuffleGrids, 1f);
         }
     }

@@ -88,54 +88,6 @@ public class MatchFinder
         return test;
     }
 
-    //bool ValidatePossibility(TilePossibility combo, TilePiece tile, TilePiece[,] tiles)
-    //{
-    //    TilePiece[] list = FindRange(tile, tiles, combo.LookUpRange()); //<-- your own lookup code goes here, result should find all eligible tiles
-
-    //    if (list == null)
-    //        return false;
-
-    //    Debug.Log($"Possibility List {list.Length}");
-
-    //    if (list.Length < 4)
-    //    {
-    //        return false;
-    //    }
-
-    //    combo.id = tile.id; // we check for this color combination        
-    //    combo.foundTiles = list;
-
-    //    // so far we found eligible tiles, now we test if they fail color test
-    //    //int tilesMatchA = 0, tilesMatchB = 0;
-
-    //    //bool horizontal = combo.IsHorizontal;
-
-    //    //foreach (TilePiece item in list)
-    //    //{
-    //    //    if (horizontal)
-    //    //    {
-    //    //        if (combo.Test(item))
-    //    //        {
-    //    //            if (item.Y == tile.Y)
-    //    //                tilesMatchA++;
-    //    //            else
-    //    //                tilesMatchB++;
-    //    //        }
-    //    //    }
-    //    //    else
-    //    //    {
-    //    //        if (combo.Test(item))
-    //    //        {
-    //    //            if (item.X == tile.X)
-    //    //                tilesMatchA++;
-    //    //            else
-    //    //                tilesMatchB++;
-    //    //        }
-    //    //    }
-    //    //}
-    //    return combo.Test(tile);
-    //}
-
     TilePiece[] FindRange(TilePiece tile, TilePiece[,] tiles, Vector2 lookUpRange)
     {
         if (tile == null)
