@@ -1,22 +1,25 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class DebugScript : MonoBehaviour
+namespace Romi.Match3System
 {
-    [SerializeField] TMPro.TMP_InputField timeScale;
-
-    // Start is called before the first frame update
-    void Start()
+    public class DebugScript : MonoBehaviour
     {
-        timeScale.onEndEdit.AddListener(ChangeTimeScale);
-    }
+        [SerializeField] TMPro.TMP_InputField timeScale;
 
-    void ChangeTimeScale(string input)
-    {
-        if (float.TryParse(input, out float timeScale))
+        // Start is called before the first frame update
+        void Start()
         {
-            Time.timeScale = timeScale;
+            timeScale.onEndEdit.AddListener(ChangeTimeScale);
+        }
+
+        void ChangeTimeScale(string input)
+        {
+            if (float.TryParse(input, out float timeScale))
+            {
+                Time.timeScale = timeScale;
+            }
         }
     }
 }

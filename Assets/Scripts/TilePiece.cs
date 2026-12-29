@@ -1,28 +1,31 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class TilePiece : MonoBehaviour
+namespace Romi.Match3System
 {
-    public Vector2Int index;
-    public string id;
-
-    public int X => index.x;
-    public int Y => index.y;
-
-    public void TileSetup(Sprite sprite, string id)
+    public class TilePiece : MonoBehaviour
     {
-        GetComponent<SpriteRenderer>().sprite = sprite;
-        this.id = id;
-    }
+        public Vector2Int index;
+        public string id;
 
-    public void SetIndex(int x, int y)
-    {
-        index = new Vector2Int(x, y);
-    }
+        public int X => index.x;
+        public int Y => index.y;
 
-    public void SetIndex(Vector2Int newIndex)
-    {
-        index = newIndex;
+        public void TileSetup(Sprite sprite, string id)
+        {
+            GetComponent<SpriteRenderer>().sprite = sprite;
+            this.id = id;
+        }
+
+        public void SetIndex(int x, int y)
+        {
+            index = new Vector2Int(x, y);
+        }
+
+        public void SetIndex(Vector2Int newIndex)
+        {
+            index = newIndex;
+        }
     }
 }

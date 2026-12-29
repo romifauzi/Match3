@@ -1,6 +1,9 @@
-﻿public enum GameState
+namespace Romi.Match3System
 {
-    IDLE,
-    DRAGGING,
-    ANIMATING
+    public enum GameState
+    {
+        IDLE,
+        DRAGGING,
+        ANIMATING
+    }
 }
