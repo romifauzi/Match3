@@ -281,8 +281,11 @@ namespace Romi.Match3System
         {
             foreach (CombinationResult result in results)
             {
+                List<Vector3> tilesPos = new();
+
                 foreach (TilePiece tile in result.foundTiles)
                 {
+                    tilesPos.Add(tile.transform.position);
                     tilesArray[tile.X, tile.Y] = null;
                     gridsFilled[tile.X, tile.Y] = false;
 
@@ -292,7 +295,8 @@ namespace Romi.Match3System
                 var matchResult = new MatchResult()
                 {
                     CollapsedTileId = result.foundTiles[0].id,
-                    CollapsedTileAmount = result.foundTiles.Count
+                    CollapsedTileAmount = result.foundTiles.Count,
+                    CollapsedPositions = tilesPos
                 };
 
                 LogExt.Log(matchResult.ToString());
