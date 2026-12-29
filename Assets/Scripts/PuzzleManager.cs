@@ -27,7 +27,10 @@ namespace Romi.Match3System
         private MatchFinder matchFinder;
 
         //static fields
-        public static System.Action<MatchResult> OnMatchCollapsed;
+        public static event System.Action<MatchResult> OnMatchCollapsed;
+        //raised whenever a tile moves, so a SoundManager can play the matching sound
+        public static event System.Action<TileMoveType> OnTileMoved;
+
         private static int tableWidth, tableHeight;
         private bool _allowDrag;
 
@@ -109,6 +112,8 @@ namespace Romi.Match3System
 
         void ShuffleGrids()
         {
+            OnTileMoved?.Invoke(TileMoveType.Shuffle);
+
             for (int x = 0; x < tableWidth; x++)
             {
                 for (int y = 0; y < tableHeight; y++)
@@ -227,6 +232,8 @@ namespace Romi.Match3System
         {
             state = GameState.ANIMATING;
 
+            OnTileMoved?.Invoke(TileMoveType.Swap);
+
             var switchSeq = DOTween.Sequence();
             switchSeq.SetAutoKill(false);
 
@@ -254,6 +261,8 @@ namespace Romi.Match3System
 
         void RevertSwitch(TilePiece first, TilePiece second, Sequence seq)
         {
+            OnTileMoved?.Invoke(TileMoveType.SwapRevert);
+
             seq.OnRewind(delegate 
             {
                 SwapResult(first, second);
@@ -380,6 +389,9 @@ namespace Romi.Match3System
                                 }
 
                                 LogExt.Log(string.Format("y: {0} , k: {1}, fallDuration: {2}", y, k, fallDuration));
+
+                                OnTileMoved?.Invoke(TileMoveType.Fall);
+
                                 fillSeq.Insert(fillOffset, currentTile.transform.DOLocalMove(emptyPos, fallDuration).SetEase(easeType));
 
                                 tilesArray[x, y] = currentTile;
@@ -388,6 +400,8 @@ namespace Romi.Match3System
                             }
                             else if (!gridsOcc[x, k]) 
                             {
+                                OnTileMoved?.Invoke(TileMoveType.Collapse);
+
                                 Sequence slideSeq = DOTween.Sequence();
 
                                 int leftSide = Mathf.Clamp(x - 1, 0, x);
