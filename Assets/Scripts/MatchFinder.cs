@@ -48,7 +48,7 @@ namespace Romi.Match3System
             {
                 if (movesPossibilities.Test(tile, tiles, out var result))
                 { 
-                    Debug.Log($"FP, Tile Id:{tile?.X},{tile?.Y} Added possiblity {results.Count + 1}");
+                    LogExt.Log($"FP, Tile Id:{tile?.X},{tile?.Y} Added possiblity {results.Count + 1}");
                     foreach (var p in result)
                     {
                         if (results.Contains(p)) continue;
@@ -111,7 +111,7 @@ namespace Romi.Match3System
 
                     if (tiles[i, j] == null)
                     {
-                        Debug.Log("Found null tile in range");
+                        LogExt.Log("Found null tile in range");
                         return null;
                     }
 

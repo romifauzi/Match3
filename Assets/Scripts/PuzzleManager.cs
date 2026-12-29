@@ -12,7 +12,6 @@ namespace Romi.Match3System
         [SerializeField] GridTable gridTable;
         [SerializeField] LayerMask tileLayer;
         [SerializeField] float fallSpeed = 3f, switchDuration = 0.25f;
-        [SerializeField] int tileScore = 10;
         [SerializeField] Ease easeType;
         [SerializeField] Transform mask;
 
@@ -57,7 +56,6 @@ namespace Romi.Match3System
                 tileRef.Add(temp.gameObject);
             }
 
-            //Debug.Break();
             PoolingManager.Instance.ExternalSetup(tileRef, 15);
         }
 
@@ -281,7 +279,7 @@ namespace Romi.Match3System
                     CollapsedTileAmount = result.foundTiles.Count
                 };
 
-                Debug.Log(matchResult.ToString());
+                LogExt.Log(matchResult.ToString());
                 OnMatchCollapsed?.Invoke(matchResult);
             }
         }
@@ -309,7 +307,7 @@ namespace Romi.Match3System
         {
             CombinationResult[] results = matchFinder.FindPossibilities(tilesArray);
 
-            Debug.Log("Match! Num Possibilities: " + results.Length);
+            LogExt.Log("Match! Num Possibilities: " + results.Length);
 
             if (results != null && results.Length > 0)
             {
@@ -347,13 +345,13 @@ namespace Romi.Match3System
                             float fallDuration = 1f;
                             float fillOffset = timeOffset / 10f;
 
-                            //Debug.Log(fillOffset);
+                            LogExt.Log(fillOffset);
 
                             if (gridsOcc[x, k]) 
                             {
                                 if (gridsFilled[x, k]) //if found tiles, move it down
                                 {
-                                    //Debug.Log("Move down :" + x + " , " + k);
+                                    LogExt.Log("Move down :" + x + " , " + k);
                                     //grab the found tile
                                     currentTile = tilesArray[x, k];
 
@@ -365,7 +363,7 @@ namespace Romi.Match3System
                                 }
                                 else if (!gridsFilled[x, k] && k == TableHeight - 1) // if no tiles found up to the most top row, spawn new one
                                 {
-                                    //Debug.Log("Spawning :" + x + " , " + k);
+                                    LogExt.Log("Spawning :" + x + " , " + k);
 
                                     fallDuration = (TableHeight - y) / fallSpeed;
                                     spawnPos = emptyPos.OverrideY(gridsPos[x, k].y + 1);
@@ -379,7 +377,7 @@ namespace Romi.Match3System
                                     continue;
                                 }
 
-                                //Debug.Log(string.Format("y: {0} , k: {1}, fallDuration: {2}", y, k, fallDuration));
+                                LogExt.Log(string.Format("y: {0} , k: {1}, fallDuration: {2}", y, k, fallDuration));
                                 fillSeq.Insert(fillOffset, currentTile.transform.DOLocalMove(emptyPos, fallDuration).SetEase(easeType));
 
                                 tilesArray[x, y] = currentTile;

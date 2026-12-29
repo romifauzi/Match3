@@ -71,7 +71,7 @@ namespace Romi.Match3System
 
                         var tileToCheck = tiles[checkId.x, checkId.y];
 
-                        Debug.Log($"[FP {debugId}-{swapDir}-{subDebugId}] i:{i} Cur id: {checkId}, {tileToCheck?.id}");
+                        LogExt.Log($"[FP {debugId}-{swapDir}-{subDebugId}] i:{i} Cur id: {checkId}, {tileToCheck?.id}");
 
                         if (tileToCheck != null && tileToCheck.id.Equals(tile.id))
                         {
@@ -83,7 +83,7 @@ namespace Romi.Match3System
 
                     if (countMatch == 3)
                     {
-                        Debug.Log($"[FP {debugId}-{swapDir}-{subDebugId}] Match!: {tile.id} count match: {countMatch}", tile);
+                        LogExt.Log($"[FP {debugId}-{swapDir}-{subDebugId}] Match!: {tile.id} count match: {countMatch}", tile);
                         combinationResult.foundTiles = matchTiles;
                         if (!foundTiles.Contains(combinationResult)) foundTiles.Add(combinationResult);
                         foundMatch++;
@@ -119,7 +119,7 @@ namespace Romi.Match3System
 
                     if (countMatch == 3)
                     {
-                        Debug.Log($"[FP {debugId}-{swapDir}] Found Middle-Neighboring Match!: {tile.id} count match: {countMatch}", tile);
+                        LogExt.Log($"[FP {debugId}-{swapDir}] Found Middle-Neighboring Match!: {tile.id} count match: {countMatch}", tile);
                         combinationResult.foundTiles = matchTiles;
                         if (!foundTiles.Contains(combinationResult)) foundTiles.Add(combinationResult);
                         foundMatch++;
@@ -127,7 +127,7 @@ namespace Romi.Match3System
                 }
             }
 
-            Debug.Log($"[FP {debugId}] match result: {foundMatch}, found tiles length: {foundTiles.Count}");
+            LogExt.Log($"[FP {debugId}] match result: {foundMatch}, found tiles length: {foundTiles.Count}");
             return foundTiles.Count > 0;
         }
 
