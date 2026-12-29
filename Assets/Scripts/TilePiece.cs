@@ -14,6 +14,7 @@ namespace Romi.Match3System
 
         public void TileSetup(Sprite sprite, string id)
         {
+            name = id;
             GetComponent<SpriteRenderer>().sprite = sprite;
             this.id = id;
         }

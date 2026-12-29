@@ -60,6 +60,11 @@ namespace Romi.Match3System
             }
 
             PoolingManager.Instance.ExternalSetup(tileRef, 15);
+
+            for (var i = tileRef.Count - 1; i >= 0; i--)
+            {
+                Destroy(tileRef[i]);
+            }
         }
 
         void InitTables(GridCol[] grids)
@@ -333,7 +338,7 @@ namespace Romi.Match3System
         void CompressAndFill()
         {
             Sequence fillSeq = DOTween.Sequence();
-            fillSeq.OnComplete(()=>FindMatch());
+            fillSeq.OnComplete(() => FindMatch());
 
             int timeOffset = 0;
 
