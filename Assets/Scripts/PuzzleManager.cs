@@ -18,7 +18,6 @@ namespace Romi.Match3System
 
         private List<GameObject> tileRef = new List<GameObject>();
         private TilePiece firstTile, secondTile;
-        private int score;
 
         private bool[,] gridsOcc;
         private bool[,] gridsFilled;
@@ -29,7 +28,7 @@ namespace Romi.Match3System
         private MatchFinder matchFinder;
 
         //static fields
-        public static System.Action<int> OnFoundMatch;
+        public static System.Action<MatchResult> OnMatchCollapsed;
         private static int tableWidth, tableHeight;
         private bool _allowDrag;
 
@@ -228,16 +227,13 @@ namespace Romi.Match3System
         {
             state = GameState.ANIMATING;
 
-            //bool match = false;
-            Sequence switchSeq = DOTween.Sequence();
+            var switchSeq = DOTween.Sequence();
             switchSeq.SetAutoKill(false);
 
             switchSeq.Insert(0f, first.transform.DOLocalMove(gridsPos[second.index.x, second.index.y], switchDuration));
             switchSeq.Insert(0f, second.transform.DOLocalMove(gridsPos[first.index.x, first.index.y], switchDuration));
             switchSeq.OnComplete(delegate 
             {
-                //Debug.Log(first == tilesOnGrid[first.GetTileIndex(tableHeight)]);
-
                 CompletedSwitch(first, second, switchSeq);
             });
         }
@@ -279,8 +275,14 @@ namespace Romi.Match3System
                     PoolingManager.Instance.ReturnObject(tile.gameObject);        
                 }
 
-                score += GetScore(result.foundTiles);
-                OnFoundMatch?.Invoke(score);
+                var matchResult = new MatchResult()
+                {
+                    CollapsedTileId = result.foundTiles[0].id,
+                    CollapsedTileAmount = result.foundTiles.Count
+                };
+
+                Debug.Log(matchResult.ToString());
+                OnMatchCollapsed?.Invoke(matchResult);
             }
         }
 
@@ -492,11 +494,6 @@ namespace Romi.Match3System
         float GetTime(float distance, float speed)
         {
             return distance / speed;
-        }
-
-        int GetScore(List<TilePiece> tiles)
-        {
-            return tileScore * tiles.Count;
         }
     }
 }
