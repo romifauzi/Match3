@@ -134,14 +134,14 @@ namespace Romi.Match3System
             if (Input.GetMouseButtonDown(0))
                 OnDragStart(Input.mousePosition);
 
-            if (Input.GetMouseButton(0) && _allowDrag && state == GameState.DRAGGING)
+            if (Input.GetMouseButton(0))
                 OnDrag(Input.mousePosition);
 
             if (Input.GetMouseButtonUp(0))
                 OnDragEnd();
         }
 
-        void OnDragStart(Vector3 screenPos)
+        public void OnDragStart(Vector3 screenPos)
         {
             _allowDrag = true;
 
@@ -180,8 +180,10 @@ namespace Romi.Match3System
             }
         }
 
-        void OnDrag(Vector3 screenPos)
+        public void OnDrag(Vector3 screenPos)
         {
+            if (!_allowDrag && state != GameState.DRAGGING)
+                return;
             if (firstTile == null)
                 return;
 
@@ -198,7 +200,7 @@ namespace Romi.Match3System
             DoSwitch(firstTile, secondTile);
         }
 
-        void OnDragEnd()
+        public void OnDragEnd()
         {
             // Re-arm for the next press. If a swap was triggered this press,
             // the match/revert flow flushes the selection once it resolves;
